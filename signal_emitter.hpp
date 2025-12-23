@@ -39,6 +39,11 @@
  * Since signals are emitted within a specific instance of `SignalEmitter`,
  * other `SignalEmitter` instances even if they use the same signal type `T`
  * will not trigger listeners connected to a different object.
+ *
+ * TODO: right now you can send many types through this emitter and you just connect to that type on the other side, if
+ * we move the template to before the class then we can avoid the connect<T>(...) based usage, but then we need a
+ * different emitter for each type. Not sure what is better, but leaving it as the former because its more flexible
+ * right now
  */
 class SignalEmitter {
   public:
@@ -60,8 +65,7 @@ class SignalEmitter {
      * });
      * @endcode
      */
-    template <typename Signal>
-    void connect(std::function<void(const Signal &)> listener) {
+    template <typename Signal> void connect(std::function<void(const Signal &)> listener) {
         auto &vec = listeners[typeid(Signal)];
         vec.push_back(listener);
     }
@@ -79,8 +83,7 @@ class SignalEmitter {
      * emitter.emit(PlayerJoined{42, "Joe"});
      * @endcode
      */
-    template <typename Signal>
-    void emit(const Signal &signal) {
+    template <typename Signal> void emit(const Signal &signal) {
         auto it = listeners.find(typeid(Signal));
         if (it == listeners.end())
             return;
